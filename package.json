@@ -1,0 +1,13 @@
+{
+  "name": "adpod-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test bench for connected TV and OTT video ads",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "workspaces": ["packages/*", "services/*"],
+  "scripts": {
+    "test": "node --test \"packages/*/test/*.test.js\" \"services/*/test/*.test.js\""
+  },
+  "license": "MIT"
+}
