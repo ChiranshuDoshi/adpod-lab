@@ -1,0 +1,17 @@
+{
+  "width": 640,
+  "height": 360,
+  "segmentS": 5,
+  "content": { "id": "content", "title": "AdPod Lab program", "durationS": 60, "color": "#1d3557" },
+  "slate": { "id": "slate", "title": "We will be right back", "durationS": 5, "color": "#2b2d42" },
+  "ads": [
+    { "id": "coffee-15", "title": "Northwind Coffee", "advertiser": "Northwind Coffee", "category": "food", "durationS": 15, "color": "#6f4518" },
+    { "id": "coffee-30", "title": "Northwind Coffee long cut", "advertiser": "Northwind Coffee", "category": "food", "durationS": 30, "color": "#7f5539" },
+    { "id": "snacks-15", "title": "Trail Snacks", "advertiser": "Trail Snacks", "category": "food", "durationS": 15, "color": "#bc6c25" },
+    { "id": "car-30", "title": "Solara Motors", "advertiser": "Solara Motors", "category": "auto", "durationS": 30, "color": "#9d0208" },
+    { "id": "car-15", "title": "Solara Motors short cut", "advertiser": "Solara Motors", "category": "auto", "durationS": 15, "color": "#ae2012" },
+    { "id": "bank-30", "title": "Lumen Bank", "advertiser": "Lumen Bank", "category": "finance", "durationS": 30, "color": "#005f73" },
+    { "id": "bank-15", "title": "Lumen Bank short cut", "advertiser": "Lumen Bank", "category": "finance", "durationS": 15, "color": "#0a7285" },
+    { "id": "gym-15", "title": "Peak Gym", "advertiser": "Peak Gym", "category": "fitness", "durationS": 15, "color": "#386641" }
+  ]
+}
