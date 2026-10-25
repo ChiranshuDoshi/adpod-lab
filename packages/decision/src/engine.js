@@ -39,10 +39,10 @@ function auctionSlot({ breakType, profile, pod, creatives, responses, remainingS
  * @param {object} input.profile
  * @param {Map<string, object>} input.creatives  catalog by id
  * @param {object} input.rng
- * @param {number} [input.maxS]  hard cap, used by live breaks of fixed length
+ * @param {boolean} [input.live]  use the live pod settings for a mid-roll
  */
-export function decidePod({ breakType, profile, creatives, rng, maxS = Infinity }) {
-  const pod = profile.pods[breakType];
+export function decidePod({ breakType, profile, creatives, rng, live = false }) {
+  const pod = profile.pods[live && breakType === 'midroll' ? 'live' : breakType];
   if (!pod) throw new RangeError(`No pod settings for break type "${breakType}"`);
 
   // One bid request covers the whole pod, so each bidder is waited for once.
@@ -52,21 +52,30 @@ export function decidePod({ breakType, profile, creatives, rng, maxS = Infinity 
   });
   const latencyMs = SERVER_OVERHEAD_MS + Math.min(profile.bidderTimeoutMs, Math.max(...responses.map((r) => r.latencyMs)));
 
+  const key = (offer) => offer.creative[profile.separation];
   const ads = [];
   const used = new Set();
-  let remainingS = Math.min(pod.maxS, maxS);
+  let remainingS = pod.maxS;
   for (let slot = 0; slot < pod.slots; slot += 1) {
     const offers = auctionSlot({ breakType, profile, pod, creatives, responses, remainingS, rng });
-    // Never show one advertiser, or two rivals from one category, in the same pod.
-    const allowed = offers.filter((o) => !used.has(o.creative.category));
-    if (!allowed.length) continue;
-    const [winner, ...rest] = allowed;
-    const fallbacks = rest
-      .filter((o) => o.buyer !== winner.buyer && o.creative.durationS <= winner.creative.durationS)
-      .slice(0, profile.fallbackAds);
-    for (const o of [winner, ...fallbacks]) used.add(o.creative.category);
+    // Keep the pod free of repeats, by advertiser or by category.
+    const [winner, ...losers] = offers.filter((o) => !used.has(key(o)));
+    if (!winner) continue;
+    used.add(key(winner));
     remainingS -= winner.creative.durationS;
-    ads.push({ ...winner, slot, fallbacks });
+    ads.push({ ...winner, slot, losers });
+  }
+  // Fallbacks are chosen once every winner is known. Reserving them earlier would
+  // block their advertiser from later slots even when the fallback never plays.
+  for (const ad of ads) {
+    ad.fallbacks = [];
+    for (const o of ad.losers) {
+      if (ad.fallbacks.length === profile.fallbackAds) break;
+      if (used.has(key(o)) || o.creative.durationS > ad.creative.durationS) continue;
+      used.add(key(o));
+      ad.fallbacks.push(o);
+    }
+    delete ad.losers;
   }
   return {
     ads,
