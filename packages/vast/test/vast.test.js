@@ -46,3 +46,13 @@ test('media file selection', () => {
   assert.throws(() => pickMediaFile(inline({ mediaFiles: [file({ type: 'video/webm' })] })), hasCode(403));
   assert.throws(() => pickMediaFile(inline({ mediaFiles: [file({ type: 'application/javascript', apiFramework: 'VPAID' })] })), hasCode(901));
 });
+
+test('fallback ads carry no sequence and sort last', () => {
+  const { ads } = parseVast(buildVast([inline({ id: 'a' }), inline({ id: 'spare', fallback: true })]));
+  assert.deepEqual(ads.map((a) => [a.id, a.sequence]), [['a', 1], ['spare', null]]);
+});
+
+test('ad parameters survive a round trip', () => {
+  const { ads: [ad] } = parseVast(buildVast([inline({ parameters: { buyer: 'a<b' } })]));
+  assert.deepEqual(JSON.parse(ad.parameters), { buyer: 'a<b' });
+});

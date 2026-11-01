@@ -1,0 +1,42 @@
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createAdServer } from './ads.js';
+import { HttpError, sendFile, sendJson } from './http.js';
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+
+/** Build the lab server without listening, so tests can pick a free port. */
+export function createApp() {
+  const media = JSON.parse(readFileSync(`${ROOT}media/catalog.json`));
+  const creatives = new Map(media.ads.map((a) => [a.id, a]));
+  const ads = createAdServer({ creatives, media });
+
+  async function route(req, res) {
+    const host = req.headers.host ?? 'localhost';
+    if (!/^[\w.:[\]-]+$/.test(host)) throw new HttpError(400, 'bad host header');
+    const base = `http://${host}`;
+    const url = new URL(req.url, base);
+    // IMA and other players ask for ads with credentials, which rules out "*".
+    if (req.headers.origin) {
+      res.setHeader('access-control-allow-origin', req.headers.origin);
+      res.setHeader('access-control-allow-credentials', 'true');
+      res.setHeader('vary', 'origin');
+    }
+    const key = `${req.method === 'HEAD' ? 'GET' : req.method} ${url.pathname}`;
+    if (key === 'GET /healthz') return sendJson(res, { ok: true });
+    if (key === 'GET /gampad/ads') return ads.videoAds(res, base, url.searchParams);
+    if (key === 'GET /display') return ads.displayAd(res, url.searchParams);
+    if (key.startsWith('GET /media/')) return sendFile(req, res, `${ROOT}media`, url.pathname.slice(7));
+    throw new HttpError(404, 'not found');
+  }
+
+  return createServer((req, res) => {
+    route(req, res).catch((error) => {
+      const status = error.status ?? 500;
+      if (status === 500) console.error(error);
+      if (res.headersSent) res.destroy();
+      else sendJson(res, { error: status === 500 ? 'internal error' : error.message }, status);
+    });
+  });
+}

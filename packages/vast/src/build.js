@@ -14,12 +14,13 @@ function creativeXml(ad, eventUrl) {
   )).join('');
   const clicks = ad.clickUrl ? `<VideoClicks><ClickThrough>${cdata(ad.clickUrl)}</ClickThrough></VideoClicks>` : '';
   return `<Linear><Duration>${formatClock(ad.durationS)}</Duration>`
-    + `<TrackingEvents>${tracking}</TrackingEvents>${clicks}<MediaFiles>${files}</MediaFiles></Linear>`;
+    + `<TrackingEvents>${tracking}</TrackingEvents>`
+    + `${ad.parameters ? `<AdParameters>${cdata(JSON.stringify(ad.parameters))}</AdParameters>` : ''}${clicks}<MediaFiles>${files}</MediaFiles></Linear>`;
 }
 
 function adXml(ad, index, { podded, eventUrl, errorUrl }) {
   const kind = ad.wrapperUrl ? 'Wrapper' : 'InLine';
-  const sequence = podded ? ` sequence="${index + 1}"` : '';
+  const sequence = podded && !ad.fallback ? ` sequence="${index + 1}"` : '';
   // [ERRORCODE] is a VAST macro: the player replaces it, so it must stay unescaped.
   return `<Ad id="${escapeXml(ad.id)}"${sequence}><${kind}>`
     + '<AdSystem version="1.0">AdPod Lab</AdSystem>'
@@ -36,7 +37,9 @@ function adXml(ad, index, { podded, eventUrl, errorUrl }) {
 /**
  * Build a VAST document. No ads gives a valid empty response, which is how an
  * ad server says "no fill". Two or more ads become a pod with sequence numbers.
- * @param {object[]} ads
+ * An ad with `fallback: true` gets no number: players may use it to replace a pod
+ * ad that failed (VAST 3.0, section 2.4.2). `parameters` travels as AdParameters.
+ * @param {object[]} ads  pod ads first, then fallbacks
  * @param {{eventUrl?: (event: string, ad: object) => string, errorUrl?: (ad: object|null) => string}} [hooks]
  */
 export function buildVast(ads, hooks = {}) {

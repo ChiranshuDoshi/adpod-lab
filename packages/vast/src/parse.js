@@ -8,6 +8,7 @@ function readLinear(source) {
   return {
     durationS: parseClock(textOf(at(linear, 'Duration'))),
     tracking: childrenOf(at(linear, 'TrackingEvents'), 'Tracking').map((t) => ({ event: t.attrs.event, url: textOf(t) })),
+    parameters: textOf(at(linear, 'AdParameters')) || null,
     clickUrl: textOf(at(linear, 'VideoClicks', 'ClickThrough')) || null,
     mediaFiles: childrenOf(at(linear, 'MediaFiles'), 'MediaFile').map((f) => ({
       url: textOf(f),
@@ -59,7 +60,7 @@ export function parseVast(source) {
   return {
     version: root.attrs.version,
     errors: childrenOf(root, 'Error').map(textOf).filter(Boolean),
-    ads: childrenOf(root, 'Ad').map(readAd).sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)),
+    ads: childrenOf(root, 'Ad').map(readAd).sort((a, b) => (a.sequence ?? 1e6) - (b.sequence ?? 1e6)),
   };
 }
 
