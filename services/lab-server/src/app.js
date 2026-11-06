@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createAdServer } from './ads.js';
+import { serveFaultTarget } from './faults.js';
 import { HttpError, sendFile, sendJson } from './http.js';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -27,6 +28,7 @@ export function createApp() {
     if (key === 'GET /healthz') return sendJson(res, { ok: true });
     if (key === 'GET /gampad/ads') return ads.videoAds(res, base, url.searchParams);
     if (key === 'GET /display') return ads.displayAd(res, url.searchParams);
+    if (key.startsWith('GET /fault/')) return serveFaultTarget(res, base, url);
     if (key.startsWith('GET /media/')) return sendFile(req, res, `${ROOT}media`, url.pathname.slice(7));
     throw new HttpError(404, 'not found');
   }

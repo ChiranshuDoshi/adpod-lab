@@ -1,6 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createRng, decideDisplay, decidePod, getProfile } from '@adpod/decision';
 import { buildVast, buildVmap } from '@adpod/vast';
+import { sendFault } from './faults.js';
 import { HttpError, sendJson, sendXml } from './http.js';
 
 /** Mid-roll positions in the 60 second demo program. */
@@ -53,6 +54,12 @@ export function createAdServer({ creatives, media }) {
 
     if (output === 'vast') {
       const breakType = oneOf(query.get('break') ?? 'preroll', ['preroll', 'midroll'], 'break');
+      if (query.has('fault')) {
+        const [creative] = creatives.values();
+        const ad = toVastAd(base, { creative, buyer: 'fault-injector', source: 'programmatic', cpm: 1 }, 1);
+        await sendFault(res, { fault: query.get('fault'), base, ad, clientTimeoutMs: profile.clientTimeoutMs, hooks: hooks(base, { sid, profile: profile.id, breakType }) });
+        return;
+      }
       const decision = decidePod({ breakType, profile, creatives, rng });
       await sleep(decision.latencyMs);
       sendXml(res, buildVast(podAds(base, decision), hooks(base, { sid, profile: profile.id, breakType })));
