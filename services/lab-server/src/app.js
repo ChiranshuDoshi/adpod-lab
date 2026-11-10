@@ -1,14 +1,21 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { installViews, SqliteStore } from '@adpod/telemetry';
 import { createAdServer } from './ads.js';
+import { createCollector } from './collector.js';
 import { serveFaultTarget } from './faults.js';
 import { HttpError, sendFile, sendJson } from './http.js';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
-/** Build the lab server without listening, so tests can pick a free port. */
-export function createApp() {
+/**
+ * Build the lab server without listening, so tests can pick a free port.
+ * @param {{store?: SqliteStore, sink?: {add(rows: object[]): void}}} [options]
+ */
+export function createApp({ store = new SqliteStore(), sink } = {}) {
+  installViews(store);
+  const collector = createCollector({ store, sink });
   const media = JSON.parse(readFileSync(`${ROOT}media/catalog.json`));
   const creatives = new Map(media.ads.map((a) => [a.id, a]));
   const ads = createAdServer({ creatives, media });
@@ -24,10 +31,18 @@ export function createApp() {
       res.setHeader('access-control-allow-credentials', 'true');
       res.setHeader('vary', 'origin');
     }
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' });
+      res.end();
+      return;
+    }
     const key = `${req.method === 'HEAD' ? 'GET' : req.method} ${url.pathname}`;
     if (key === 'GET /healthz') return sendJson(res, { ok: true });
     if (key === 'GET /gampad/ads') return ads.videoAds(res, base, url.searchParams);
     if (key === 'GET /display') return ads.displayAd(res, url.searchParams);
+    if (key === 'POST /v1/events') return collector.postEvents(req, res);
+    if (key === 'GET /v1/report') return collector.report(res, url.searchParams);
+    if (key === 'GET /beacon') return collector.beacon(res, url.searchParams);
     if (key.startsWith('GET /fault/')) return serveFaultTarget(res, base, url);
     if (key.startsWith('GET /media/')) return sendFile(req, res, `${ROOT}media`, url.pathname.slice(7));
     throw new HttpError(404, 'not found');
