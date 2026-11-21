@@ -5,20 +5,22 @@ import { installViews, SqliteStore } from '@adpod/telemetry';
 import { createAdServer } from './ads.js';
 import { createCollector } from './collector.js';
 import { serveFaultTarget } from './faults.js';
+import { createLive } from './live.js';
 import { HttpError, sendFile, sendJson } from './http.js';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 /**
  * Build the lab server without listening, so tests can pick a free port.
- * @param {{store?: SqliteStore, sink?: {add(rows: object[]): void}}} [options]
+ * @param {{store?: SqliteStore, sink?: {add(rows: object[]): void}, live?: object}} [options]
  */
-export function createApp({ store = new SqliteStore(), sink } = {}) {
+export function createApp({ store = new SqliteStore(), sink, live: liveOptions } = {}) {
   installViews(store);
   const collector = createCollector({ store, sink });
   const media = JSON.parse(readFileSync(`${ROOT}media/catalog.json`));
   const creatives = new Map(media.ads.map((a) => [a.id, a]));
   const ads = createAdServer({ creatives, media });
+  const live = createLive({ creatives, ...liveOptions });
 
   async function route(req, res) {
     const host = req.headers.host ?? 'localhost';
@@ -43,6 +45,9 @@ export function createApp({ store = new SqliteStore(), sink } = {}) {
     if (key === 'POST /v1/events') return collector.postEvents(req, res);
     if (key === 'GET /v1/report') return collector.report(res, url.searchParams);
     if (key === 'GET /beacon') return collector.beacon(res, url.searchParams);
+    if (key === 'POST /live/sessions') return live.createSession(res, base, url.searchParams);
+    const liveMatch = /^GET \/live\/([\w-]+)\/(index\.m3u8|ads\.json)$/.exec(key);
+    if (liveMatch) return liveMatch[2] === 'ads.json' ? live.adsJson(res, liveMatch[1]) : live.manifest(res, liveMatch[1]);
     if (key.startsWith('GET /fault/')) return serveFaultTarget(res, base, url);
     if (key.startsWith('GET /media/')) return sendFile(req, res, `${ROOT}media`, url.pathname.slice(7));
     throw new HttpError(404, 'not found');

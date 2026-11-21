@@ -6,6 +6,7 @@
   "exports": "./src/app.js",
   "dependencies": {
     "@adpod/decision": "0.1.0",
+    "@adpod/stitcher": "0.1.0",
     "@adpod/telemetry": "0.1.0",
     "@adpod/vast": "0.1.0"
   }
