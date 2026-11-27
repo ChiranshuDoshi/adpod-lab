@@ -4,13 +4,21 @@
   "private": true,
   "description": "Test bench for connected TV and OTT video ads",
   "type": "module",
-  "engines": { "node": ">=22.13" },
-  "workspaces": ["packages/*", "services/*"],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
   "scripts": {
     "start": "node services/lab-server/src/main.js",
-    "test": "node --test \"packages/*/test/*.test.js\" \"services/*/test/*.test.js\" \"tools/*/test/*.test.js\"",
+    "test": "node --test \"apps/*/test/*.test.js\" \"packages/*/test/*.test.js\" \"services/*/test/*.test.js\" \"tools/*/test/*.test.js\"",
     "experiment": "node tools/simulate/run.js",
     "warehouse": "node warehouse/setup.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "hls.js": "^1.7.5"
+  }
 }

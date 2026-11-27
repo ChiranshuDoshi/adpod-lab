@@ -49,6 +49,17 @@ export function createApp({ store = new SqliteStore(), sink, live: liveOptions }
     const liveMatch = /^GET \/live\/([\w-]+)\/(index\.m3u8|ads\.json)$/.exec(key);
     if (liveMatch) return liveMatch[2] === 'ads.json' ? live.adsJson(res, liveMatch[1]) : live.manifest(res, liveMatch[1]);
     if (key.startsWith('GET /fault/')) return serveFaultTarget(res, base, url);
+    if (key === 'GET /') {
+      res.writeHead(302, { location: '/player/' });
+      res.end();
+      return;
+    }
+    if (key === 'GET /vendor/hls.min.js') return sendFile(req, res, `${ROOT}node_modules/hls.js/dist`, 'hls.min.js');
+    // The players run the same VAST and profile code as the server.
+    const lib = /^GET \/lib\/(vast|decision)\/([\w-]+\.js)$/.exec(key);
+    if (lib) return sendFile(req, res, `${ROOT}packages/${lib[1]}/src`, lib[2]);
+    const page = /^GET \/(player|dashboard)\/(.*)$/.exec(key);
+    if (page) return sendFile(req, res, `${ROOT}apps/${page[1] === 'player' ? 'web-player' : 'dashboard'}`, page[2] || 'index.html');
     if (key.startsWith('GET /media/')) return sendFile(req, res, `${ROOT}media`, url.pathname.slice(7));
     throw new HttpError(404, 'not found');
   }

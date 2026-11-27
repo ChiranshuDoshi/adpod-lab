@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdPod Lab player</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section class="stage">
+      <div class="screen">
+        <video id="video" playsinline></video>
+        <div id="ad-layer"></div>
+      </div>
+      <div class="bar">
+        <button id="play" class="primary">Start stream</button>
+        <button id="pause" disabled>Pause</button>
+        <button id="stop" disabled>Stop</button>
+        <output id="status">Ready</output>
+      </div>
+      <aside id="display-slot" aria-label="Display ad slot"></aside>
+    </section>
+
+    <section class="panel">
+      <header>
+        <h1>AdPod Lab</h1>
+        <a href="/dashboard/">Dashboard</a>
+      </header>
+      <fieldset><legend>Stream</legend><div id="sources" class="choices"></div></fieldset>
+      <fieldset><legend>Settings profile</legend><div id="profiles" class="choices"></div></fieldset>
+      <fieldset id="fault-set"><legend>Break it on purpose (lab streams on demand)</legend><div id="faults" class="choices small"></div></fieldset>
+      <form id="custom">
+        <label for="tag">Your own Google Ad Manager tag</label>
+        <input id="tag" type="url" placeholder="https://pubads.g.doubleclick.net/gampad/ads?iu=...">
+      </form>
+      <h2>Events</h2>
+      <ol id="log" aria-live="off"></ol>
+    </section>
+  </main>
+  <script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js" async></script>
+  <script src="/vendor/hls.min.js" defer></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

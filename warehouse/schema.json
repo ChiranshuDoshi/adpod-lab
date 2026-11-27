@@ -8,7 +8,7 @@
   { "name": "stream_type", "type": "STRING", "mode": "REQUIRED", "description": "vod or live" },
   { "name": "is_simulated", "type": "BOOLEAN", "mode": "REQUIRED", "description": "True for rows written by the simulator" },
   { "name": "ad_format", "type": "STRING", "mode": "NULLABLE", "description": "video or display" },
-  { "name": "break_type", "type": "STRING", "mode": "NULLABLE", "description": "preroll or midroll" },
+  { "name": "break_type", "type": "STRING", "mode": "NULLABLE", "description": "preroll, midroll or postroll" },
   { "name": "request_id", "type": "STRING", "mode": "NULLABLE", "description": "Joins a request to its response, impressions and errors" },
   { "name": "slots_requested", "type": "INTEGER", "mode": "NULLABLE", "description": "Set on ad_request" },
   { "name": "ads_returned", "type": "INTEGER", "mode": "NULLABLE", "description": "Set on ad_response" },

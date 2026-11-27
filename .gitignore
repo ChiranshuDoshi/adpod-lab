@@ -7,3 +7,4 @@ apps/android-tv/.gradle/
 apps/android-tv/build/
 apps/android-tv/app/build/
 apps/android-tv/local.properties
+.claude/

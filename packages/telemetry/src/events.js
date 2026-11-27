@@ -9,7 +9,7 @@ const ENUMS = {
   platform: ['web', 'android_tv', 'simulator'],
   stream_type: ['vod', 'live'],
   ad_format: ['video', 'display'],
-  break_type: ['preroll', 'midroll'],
+  break_type: ['preroll', 'midroll', 'postroll'],
   quartile: ['first', 'midpoint', 'third', 'complete'],
 };
 const TYPE_CHECK = {

@@ -1,0 +1,36 @@
+:root {
+  --bg: #101418; --panel: #1a2026; --line: #323b44; --text: #eef2f5; --muted: #a3afba; --accent: #ffb703;
+  font: 16px/1.4 system-ui, sans-serif; color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 24px; padding: 24px; min-height: 100vh; }
+.screen { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+video, #ad-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ad-layer { pointer-events: none; }
+#ad-layer.active { pointer-events: auto; }
+.bar { display: flex; align-items: center; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+#status { color: var(--muted); font-variant-numeric: tabular-nums; }
+button, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1b1500; font-weight: 600; }
+/* A remote has no pointer, so focus must be visible from the sofa. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#display-slot { border: 1px dashed var(--line); border-radius: 6px; min-height: 90px; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 12px; }
+#display-slot.filled { border-style: solid; background: var(--panel); color: var(--text); }
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel header { display: flex; justify-content: space-between; align-items: baseline; }
+h1 { font-size: 24px; margin: 0; }
+h2, legend, label { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0; padding: 0; }
+a { color: var(--accent); }
+fieldset { border: 0; margin: 0; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.choices.small button { padding: 5px 10px; font-size: 14px; }
+.choices button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#custom input { width: 100%; margin-top: 8px; }
+#log { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1 1 200px; max-height: 340px; font: 13px/1.5 ui-monospace, monospace; }
+#log li { display: grid; grid-template-columns: 70px 110px minmax(0, 1fr); gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#log .ad_error { color: #ff9b8f; }
+#log .impression { color: #95d5b2; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
