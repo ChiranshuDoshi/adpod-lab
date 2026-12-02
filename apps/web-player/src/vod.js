@@ -100,8 +100,11 @@ export class VodSession {
   }
 
   #onTime(timeS = this.video.currentTime) {
-    if (this.inAd || !this.tracker) return;
-    for (const b of this.tracker.reach(timeS)) {
+    if (!this.inAd) this.#reachBreaks(timeS);
+  }
+
+  #reachBreaks(timeS) {
+    for (const b of this.tracker?.reach(timeS) ?? []) {
       this.#logBreak({ offsetS: b.offsetS, slots: b.slots, ads: b.adCount, latencyMs: b.latencyMs, timedOut: b.timedOut });
     }
   }
@@ -170,7 +173,11 @@ export class VodSession {
   }
 
   #onImpression(ad) {
-    if (!this.source.lab) {
+    if (this.source.lab) {
+      // IMA can start a break before the next timeupdate. Log the request first, so
+      // a viewer who leaves during the ad still counts as having asked for it.
+      this.#reachBreaks(ad.getAdPodInfo().getTimeOffset());
+    } else {
       // Other servers do not say how many slots they tried to fill, only what came back.
       const total = ad.getAdPodInfo().getTotalAds();
       this.#logBreak({ offsetS: ad.getAdPodInfo().getTimeOffset(), slots: total, ads: total, latencyMs: this.responseMs });

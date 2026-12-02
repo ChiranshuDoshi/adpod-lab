@@ -1,5 +1,6 @@
 import { explainError } from '/lib/vast/errors.js';
 import { PROFILES } from '/lib/decision/profiles.js';
+import { DaiLiveSession } from './dai.js';
 import { LabLiveSession } from './live.js';
 import { enableRemote } from './remote.js';
 import { customTag, SOURCES } from './sources.js';
@@ -31,7 +32,7 @@ function choices(id, key, items) {
 function describe(e) {
   switch (e.event_name) {
     case 'ad_request': return `${e.ad_format} ${e.break_type ?? ''} asks for ${e.slots_requested}`;
-    case 'ad_response': return `${e.ads_returned} ads in ${e.latency_ms} ms${e.timed_out ? ', too late' : ''}`;
+    case 'ad_response': return `${e.ads_returned} ads${e.latency_ms === undefined ? '' : ` in ${e.latency_ms} ms`}${e.timed_out ? ', too late' : ''}`;
     case 'impression': return `${e.ad_id ?? e.ad_format}${e.buyer ? ` from ${e.buyer}` : ''}`;
     case 'quartile': return `${e.ad_id} ${e.quartile}`;
     case 'ad_error': return `${e.vast_error_code} ${explainError(e.vast_error_code).meaning}`;
@@ -92,7 +93,8 @@ async function start() {
   const sid = crypto.randomUUID();
   const telemetry = new TelemetryClient({ session_id: sid, profile: state.profile, platform: 'web', stream_type: source.kind === 'vod' ? 'vod' : 'live' }, showEvent);
   const options = { video: $('video'), adLayer: $('ad-layer'), telemetry, source, profileId: state.profile, fault: state.fault, sid, onStatus };
-  const player = source.kind === 'vod' ? new VodSession(options) : new LabLiveSession(options);
+  const Player = { vod: VodSession, 'lab-live': LabLiveSession, 'dai-live': DaiLiveSession }[source.kind];
+  const player = new Player(options);
   const session = { player, telemetry };
   current = session;
   $('pause').disabled = false;
