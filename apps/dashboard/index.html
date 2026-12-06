@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdPod Lab dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>AdPod Lab dashboard</h1>
+    <nav><a href="/player/">Player</a></nav>
+    <div class="switch" role="group" aria-label="Data source">
+      <button data-source="simulated">Simulated</button>
+      <button data-source="measured">Measured</button>
+    </div>
+  </header>
+  <p id="note"></p>
+  <main id="report"></main>
+  <div id="tip" role="tooltip" hidden></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
