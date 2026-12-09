@@ -50,3 +50,13 @@ test('simulated and measured rows never mix', async () => {
 test('views leave no unresolved placeholders', () => {
   for (const { sql } of loadViews('p.d.ad_events')) assert.doesNotMatch(sql, /\{\{/);
 });
+
+test('a stream that crosses midnight counts once', async () => {
+  const store = await storeWith([
+    { ...ctx, event_name: 'stream_start', event_ts: '2026-10-01T23:59:00Z' },
+    { ...video, event_name: 'impression', event_ts: '2026-10-02T00:01:00Z', revenue_usd: 0.02, ad_duration_s: 15 },
+  ]);
+  const [row] = readReport(store, { simulated: false }).monetization;
+  assert.equal(row.streams, 1);
+  assert.equal(row.video_revenue_per_stream, 0.02);
+});

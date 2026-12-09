@@ -5,7 +5,8 @@ SELECT
   platform,
   stream_type,
   is_simulated,
-  COUNT(DISTINCT session_id) AS streams,
+  -- Counting starts, not distinct sessions: a stream that crosses midnight is one stream.
+  SUM(CASE WHEN event_name = 'stream_start' THEN 1 ELSE 0 END) AS streams,
   SUM(CASE WHEN ad_format = 'video' THEN revenue_usd ELSE 0 END) AS video_revenue,
   SUM(CASE WHEN ad_format = 'display' THEN revenue_usd ELSE 0 END) AS display_revenue,
   SUM(CASE WHEN ad_format = 'video' THEN 1 ELSE 0 END) AS video_impressions,

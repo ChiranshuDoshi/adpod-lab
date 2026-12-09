@@ -17,7 +17,8 @@ export function simulate({ profile, sessions, seed, startDay, days }) {
 
   for (let i = 0; i < sessions; i += 1) {
     const sessionId = `sim-${profile.id}-${seed}-${i}`;
-    let clock = start + Math.floor(rng.next() * days * 86_400_000);
+    // Leave the last two hours free so no session spills into an extra day.
+    let clock = start + Math.floor(rng.next() * (days * 86_400_000 - 7_200_000));
     let n = 0;
     const live = rng.chance(0.25);
     const log = (event) => events.push(normalizeEvent({
