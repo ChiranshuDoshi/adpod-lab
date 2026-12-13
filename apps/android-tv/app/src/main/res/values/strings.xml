@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AdPod Lab TV</string>
+    <string name="menu_hint">Choose a stream. The lab server must be running at %1$s</string>
+    <string name="lab_vmap">Lab VMAP: pre-roll and two mid-rolls</string>
+    <string name="lab_live">Lab live: ads stitched on the server</string>
+    <string name="google_vmap">Google sample VMAP</string>
+    <string name="with_profile">%1$s (%2$s)</string>
+    <string name="load_failed">Could not reach the lab server</string>
+</resources>
