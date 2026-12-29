@@ -65,7 +65,8 @@ export function barChart({ groups, series, format, max }) {
 }
 
 export function lineChart({ days, series, valueOf, format, ticks }) {
-  const [width, height, left, right, top, bottom] = [1100, 240, 48, 80, 10, 26];
+  // A narrow drawing on phones keeps the text readable once the SVG is scaled.
+  const [width, height, left, right, top, bottom] = [innerWidth < 800 ? 420 : 1100, 240, 42, 68, 10, 26];
   const [lo, hi] = [ticks[0], ticks.at(-1)];
   const x = (i) => left + (days.length === 1 ? 0.5 : i / (days.length - 1)) * (width - left - right);
   const y = (v) => top + (1 - (v - lo) / (hi - lo)) * (height - top - bottom);
@@ -74,7 +75,7 @@ export function lineChart({ days, series, valueOf, format, ticks }) {
     svg.append(s('line', { x1: left, x2: width - right, y1: y(t), y2: y(t), class: 'grid' }));
     svg.append(s('text', { x: left - 8, y: y(t) + 4, 'text-anchor': 'end' }, format(t)));
   }
-  const step = Math.ceil(days.length / 7);
+  const step = Math.ceil(days.length / (width < 800 ? 4 : 7));
   days.forEach((d, i) => { if (i % step === 0) svg.append(s('text', { x: x(i), y: height - 6, 'text-anchor': 'middle' }, d.slice(5))); });
   for (const line of series) {
     const points = days.map((d, i) => [i, valueOf(line.id, d)]).filter(([, v]) => v !== null);

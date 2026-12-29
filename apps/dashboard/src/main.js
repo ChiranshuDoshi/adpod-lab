@@ -3,7 +3,7 @@ import { barChart, dataTable, h, legend, lineChart } from './charts.js';
 
 const PROFILE_SERIES = [{ id: 'baseline', label: 'Baseline', color: 'var(--s1)' }, { id: 'tuned', label: 'Tuned', color: 'var(--s2)' }];
 const NOTES = {
-  simulated: 'Simulated traffic with invented demand, written by "npm run experiment". Demand is calibrated so the baseline fills about 62% of slots. It shows how the settings interact. It does not describe real viewers.',
+  simulated: 'Simulated traffic with invented demand, written by "npm run experiment". Demand is calibrated so the profiles fill about 62% and 81% of slots. It shows how the settings interact. It does not describe real viewers.',
   measured: 'Events from the players in this lab. Real playback, but mostly mock ads and few sessions, so read it as a check on the pipeline.',
 };
 const percent = (v) => (v === null ? 'none' : `${(100 * v).toFixed(1)}%`);
