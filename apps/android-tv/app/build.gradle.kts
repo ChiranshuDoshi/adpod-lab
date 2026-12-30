@@ -20,6 +20,10 @@ android {
         buildConfigField("String", "LAB_URL", "\"$labUrl\"")
     }
     buildFeatures { buildConfig = true }
+    lint {
+        // Media3 ships a notification helper. This app never posts notifications.
+        disable += "NotificationPermission"
+    }
     compileOptions {
         // The IMA SDK needs desugared Java APIs on older TVs.
         isCoreLibraryDesugaringEnabled = true
